@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b14">
+<title>RYVEX AI STUDIO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b14;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:28px 15px;background:linear-gradient(135deg,#171b35,#10101b)}
+.logo{font-size:30px;font-weight:900;letter-spacing:2px;color:#a78bfa}
+header p{color:#b8b8ca}
+main{max-width:850px;margin:auto;padding:18px}
+.panel{background:#151827;border:1px solid #292d43;border-radius:16px;padding:18px;margin-bottom:18px}
+h2{font-size:19px;color:#c4b5fd;margin-top:0}
+label{display:block;margin:14px 0 7px;color:#ddd;font-size:14px}
+input,textarea,select{width:100%;padding:13px;border-radius:9px;border:1px solid #393d55;background:#0d1020;color:white;font-size:15px}
+textarea{min-height:110px;resize:vertical}
+button{border:0;border-radius:9px;padding:13px 17px;background:#8b5cf6;color:white;font-weight:bold;font-size:15px;margin-top:13px;cursor:pointer}
+button.secondary{background:#30364d}
+button:active{opacity:.8}
+.scene{background:#20243a;padding:15px;border-radius:12px;margin:12px 0}
+.scene h3{color:#c4b5fd;margin-top:0}
+.scene p{line-height:1.5;overflow-wrap:anywhere}
+.small{font-size:12px;color:#a5a8bd}
+footer{text-align:center;padding:25px;color:#85899d;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">RYVEX AI STUDIO</div>
+<p>Your stories. Your imagination. Your cinema.</p>
+</header>
+
+<main>
+<div class="panel">
+<h2>🎬 Create Your Movie</h2>
+
+<label>Enter your story idea</label>
+<textarea id="story" placeholder="Example: Two Punjabi friends Kulla and Billa get into a hilarious fight while playing PS5..."></textarea>
+
+<label>Movie language</label>
+<select id="language">
+<option>Punjabi</option>
+<option>Hindi</option>
+<option>Hindi + Punjabi</option>
+<option>English</option>
+</select>
+
+<label>Movie genre</label>
+<select id="genre">
+<option>Comedy</option>
+<option>Action</option>
+<option>Horror</option>
+<option>Romance</option>
+<option>Thriller</option>
+<option>WWE Wrestling</option>
+<option>Drama</option>
+</select>
+
+<label>Movie duration</label>
+<select id="duration">
+<option value="1">1 minute</option>
+<option value="3">3 minutes</option>
+<option value="5" selected>5 minutes</option>
+<option value="10">10 minutes</option>
+</select>
+
+<label>Scene duration</label>
+<select id="sceneLength">
+<option value="10">10 seconds</option>
+<option value="15" selected>15 seconds</option>
+<option value="20">20 seconds</option>
+</select>
+
+<label>Visual style</label>
+<select id="style">
+<option>3D cinematic animation</option>
+<option>2D cartoon animation</option>
+<option>Realistic movie</option>
+<option>Anime style</option>
+<option>WWE cinematic style</option>
+</select>
+
+<button onclick="generate()">✨ Generate Movie Scenes</button>
+</div>
+
+<div class="panel">
+<h2>📽️ Your Scene Prompts</h2>
+<div id="results"><p class="small">Your generated scenes will appear here.</p></div>
+<button class="secondary" onclick="copyAll()">Copy All Prompts</button>
+<button class="secondary" onclick="downloadProject()">Download Story</button>
+</div>
+
+<div class="panel">
+<h2>🔊 Voice Preview</h2>
+<p class="small">Preview dialogue using voices available on your iPad.</p>
+<textarea id="voiceText" placeholder="Enter dialogue to hear it..."></textarea>
+<button onclick="speak()">Play Voice</button>
+<button class="secondary" onclick="stopVoice()">Stop</button>
+</div>
+</main>
+
+<footer>RYVEX AI STUDIO · Creative Studio</footer>
+
+<script>
+let prompts=[];
+
+function generate(){
+const story=document.getElementById("story").value.trim();
+if(!story){alert("Please enter your story idea first.");return;}
+
+const lang=document.getElementById("language").value;
+const genre=document.getElementById("genre").value;
+const duration=Number(document.getElementById("duration").value);
+const seconds=Number(document.getElementById("sceneLength").value);
+const style=document.getElementById("style").value;
+const count=Math.ceil(duration*60/seconds);
+
+prompts=[];
+const results=document.getElementById("results");
+results.innerHTML="";
+
+for(let i=0;i<count;i++){
+const prompt=`Create scene ${i+1} of ${count} for a ${genre} movie. Story: ${story}. Visual style: ${style}. Language: ${lang}. Scene duration: ${seconds} seconds. Maintain consistent characters, clothing, voices and locations. Use cinematic camera movement, expressive animation, clear action and natural dialogue.`;
+prompts.push(prompt);
+
+const card=document.createElement("div");
+card.className="scene";
+const heading=document.createElement("h3");
+heading.textContent=`Scene ${i+1} · ${seconds} seconds`;
+const paragraph=document.createElement("p");
+paragraph.textContent=prompt;
+const copy=document.createElement("button");
+copy.textContent="Copy Scene Prompt";
+copy.onclick=()=>copyText(prompt);
+card.append(heading,paragraph,copy);
+results.appendChild(card);
+}
+}
+
+function copyText(text){
+if(navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(()=>alert("Copied!")).catch(()=>alert("Please select and copy the text."));
+}else{alert("Clipboard unavailable. Select and copy the prompt manually.");}
+}
+
+function copyAll(){
+if(!prompts.length){alert("Generate scenes first.");return;}
+copyText(prompts.join("\n\n"));
+}
+
+function downloadProject(){
+if(!prompts.length){alert("Generate scenes first.");return;}
+const file=new Blob([prompts.join("\n\n")],{type:"text/plain"});
+const url=URL.createObjectURL(file);
+const link=document.createElement("a");
+link.href=url;
+link.download="RYVEX-AI-STUDIO-Story.txt";
+link.click();
+URL.revokeObjectURL(url);
+}
+
+function speak(){
+const text=document.getElementById("voiceText").value.trim();
+if(!text){alert("Enter some dialogue first.");return;}
+if(!("speechSynthesis" in window)){alert("Voice preview is not supported in this browser.");return;}
+speechSynthesis.cancel();
+const voice=new SpeechSynthesisUtterance(text);
+voice.lang="hi-IN";
+voice.rate=0.9;
+speechSynthesis.speak(voice);
+}
+
+function stopVoice(){
+if("speechSynthesis" in window)speechSynthesis.cancel();
+}
+</script>
+</body>
+</html>
